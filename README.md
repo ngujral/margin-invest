@@ -16,16 +16,14 @@ Estimates only, not tax or financial advice. Past returns don't guarantee future
 
 ## Tech
 
-A single static page (`index.html`): plain HTML, CSS and JavaScript, no build step and no dependencies other than Google Fonts. Inputs are saved in the browser's localStorage.
+A single static page (`public/index.html`), served by a Cloudflare Worker with static assets (`wrangler.jsonc`): plain HTML, CSS and JavaScript, no build step and no dependencies other than Google Fonts. Inputs are saved in the browser's localStorage.
 
 ## Deploy on Cloudflare Pages
 
-1. Workers & Pages → Create → Pages → Connect to Git → select `margin-invest`.
-2. Framework preset: **None**. Build command: *(leave blank)*. Build output directory: `/`.
-3. Save and deploy. Every push to `main` redeploys automatically.
+Deployed as a Cloudflare Worker connected to this repo. `wrangler.jsonc` tells it to serve the files in `public/`. Every push to `main` redeploys automatically. Custom domains: `margininvest.ca` and `www.margininvest.ca`.
 
 ## Updating for a new tax year
 
-All tax figures live in the `tax()` function in `index.html`: federal and Ontario brackets, basic personal amounts, Ontario surtax thresholds, CPP/CPP2 limits and EI maximums.
+All tax figures live in the `tax()` function in `public/index.html`: federal and Ontario brackets, basic personal amounts, Ontario surtax thresholds, CPP/CPP2 limits and EI maximums.
 
 Live at **https://margininvest.ca**
