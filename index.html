@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Margin Invest: what your monthly leftover could grow into</title>
+<meta name="description" content="Ontario take-home pay calculator: enter your salary and monthly expenses, see what is left over, and how much it could grow to in 5, 10 and 20 years at the S&amp;P 500's 10-year return in CAD.">
+<meta name="theme-color" content="#0b5d63">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exact, a central-bank bulletin about one household's month.
+   IDEA: a pay stub that turns into a growth curve: money in, deductions, leftover, compounding.
+   PICTURE: the live result: three large future values beside a curve of balance vs contributions.
+   COLOUR and TYPE: white, ink #14161a, deep teal #0b5d63, rule grey; Libre Caslon titles + Inter.
+   LAYOUT: inputs column left, result + chart right; stacks title, result, inputs below 600px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e6ecec);--mute:light-dark(#5b6168,#9aa6a8);--rule:light-dark(#dde1e4,#24333a);--teal:light-dark(#0b5d63,#4fb8bf);--tealsoft:light-dark(#e3f0f0,#12292c);--warn:light-dark(#a23b1d,#f08a66);--field:light-dark(#f6f8f8,#132024)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{border-bottom:1px solid var(--rule);padding-bottom:20px}
+.brand{font-weight:600;color:var(--teal);margin-bottom:10px}
+.top h1{font-size:clamp(32px,4.4vw,48px)}
+.top p{color:var(--mute);margin:10px 0 0;max-width:62ch}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);margin-top:28px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.res{order:-1}}
+</style>
+<main class="band"><div class="wrap">
+<header class="top">
+  <div class="brand">Margin Invest</div>
+  <h1>What your monthly leftover could grow into</h1>
+  <p>Ontario, 2026 tax year. Enter your salary and monthly costs. Whatever is left each month is invested at the S&amp;P 500's 10-year return in Canadian dollars.</p>
+</header>
+<div class="grid">
+
+<style>
+.inp h2{font-size:22px;margin:0 0 12px}
+.blk{margin-bottom:28px}
+label.f{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
+.money{display:flex;align-items:center;background:var(--field);border:1px solid var(--rule);border-radius:8px;padding:0 12px}
+.money:focus-within{outline:2px solid var(--teal);outline-offset:1px}
+.money span{color:var(--mute)}
+input{font:inherit;font-size:16px;color:var(--ink);background:transparent;border:0;outline:0;width:100%;min-height:44px;padding:0 6px}
+input.name{padding:0}
+.big input{font-size:22px;font-weight:600}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 130px 44px;gap:8px;align-items:center;border-bottom:1px solid var(--rule);padding:4px 0}
+.row .money{background:transparent;border-color:transparent}.row .money:hover{border-color:var(--rule)}
+button{font:inherit;font-size:15px;min-height:44px;border-radius:8px;cursor:pointer;color:var(--ink);background:transparent;border:1px solid var(--rule)}
+button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.x{border:0;color:var(--mute);font-size:20px}
+.x:hover{color:var(--warn)}
+.add{margin-top:10px;padding:0 16px;color:var(--teal);border-color:var(--teal)}
+.tot{display:flex;justify-content:space-between;padding:12px 0 0;font-weight:600}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.presets button{padding:0 12px;font-size:14px}
+.presets button[aria-pressed=true]{background:var(--teal);color:var(--bg);border-color:var(--teal)}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+</style>
+<section class="inp" aria-label="Inputs">
+  <div class="blk">
+    <h2>Income</h2>
+    <label class="f" for="sal">Yearly salary (before tax)</label>
+    <div class="money big"><span>$</span><input id="sal" inputmode="decimal" value="85,000"></div>
+  </div>
+  <div class="blk">
+    <h2>Monthly expenses</h2>
+    <div id="exp"></div>
+    <button class="add" id="addExp" type="button">+ Add expense</button>
+    <div class="tot"><span>Total per month</span><span class="num" id="expTot"></span></div>
+    <p class="note">Sample figures shown. Replace them with your own.</p>
+  </div>
+  <div class="blk">
+    <h2>Expected return</h2>
+    <label class="f" for="ret">Yearly return, %</label>
+    <div class="money"><input id="ret" inputmode="decimal" value="15.5"><span>%</span></div>
+    <div class="presets" id="presets">
+      <button type="button" data-r="15.5">S&amp;P 500, last 10 yrs (CAD) 15.5%</button>
+      <button type="button" data-r="10">Long-run average 10%</button>
+      <button type="button" data-r="6.5">Cautious 6.5%</button>
+    </div>
+    <p class="note">15.5% is the 10-year annualized total return of an unhedged S&amp;P 500 index fund in Canadian dollars (iShares XUS) as of late November 2026. Past returns don't guarantee future ones.</p>
+  </div>
+</section>
+
+<style>
+.res{position:sticky;top:16px}
+@media(max-width:860px){.res{position:static}}
+.lead{background:var(--tealsoft);border-radius:12px;padding:clamp(18px,3vw,28px)}
+.lead .k{font-size:14px;color:var(--mute)}
+.lead .v{font-family:"Libre Caslon Text",Georgia,serif;font-size:clamp(34px,5vw,52px);line-height:1.05;color:var(--teal)}
+.lead .v.neg{color:var(--warn)}
+.lead p{margin:6px 0 0;font-size:15px}
+.fut{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:18px;border-top:1px solid var(--rule)}
+.fut div{padding:14px 12px 4px 0;border-right:1px solid var(--rule)}.fut div:last-child{border-right:0}
+.fut div+div{padding-left:12px}
+.fut .y{font-size:14px;color:var(--mute)}
+.fut .a{font-size:clamp(20px,3vw,30px);font-weight:600}
+.fut .c{font-size:13px;color:var(--mute)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:16px 0 4px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+</style>
+<section class="res" aria-live="polite">
+  <div class="lead">
+    <div class="k" id="mLabel">Left over each month</div>
+    <div class="v num" id="margin">$0</div>
+    <p id="mNote"></p>
+  </div>
+  <div class="fut" id="fut"></div>
+  <div class="legend"><span><i style="background:var(--teal)"></i>Portfolio value</span><span><i style="background:var(--rule)"></i>What you put in</span></div>
+  <div class="fig" id="figWrap"><svg id="chart" role="img" aria-label="Growth of invested leftover over 20 years"></svg></div>
+</section>
+</div>
+</div></main>
+
+<style>
+.pay h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
+.pay .sub{color:var(--mute);margin:0 0 18px}
+table{border-collapse:collapse;width:100%;max-width:760px}
+td,th{padding:10px 8px;border-bottom:1px solid var(--rule);text-align:left;font-weight:400}
+th{font-size:13px;color:var(--mute)}
+td.r,th.r{text-align:right}
+tr.sum td{font-weight:600;border-bottom:2px solid var(--ink)}
+.fine{font-size:13px;color:var(--mute);max-width:760px;margin-top:18px}
+</style>
+<section class="band pay" style="border-top:1px solid var(--rule)"><div class="wrap">
+  <h2>Where the salary goes</h2>
+  <p class="sub">Estimated 2026 payroll deductions for an Ontario employee.</p>
+  <table><thead><tr><th>Item</th><th class="r">Per year</th><th class="r">Per month</th></tr></thead><tbody id="stub"></tbody></table>
+  <p class="fine">Estimate only, not tax advice. Uses 2026 federal brackets (14% to 33%), Ontario brackets (5.05% to 13.16%) with surtax, the Ontario Health Premium, CPP and CPP2, and EI, with only the basic personal, CPP, EI and Canada employment credits. Ontario's low-income tax reduction, other credits and benefits aren't included. Growth assumes the leftover is invested at the end of each month at a steady return, before any tax on investment gains and fees.</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=n=>(n<0?'−$':'$')+Math.round(Math.abs(n)).toLocaleString('en-CA');
+const short=n=>n>=1e6?'$'+(n/1e6).toFixed(n>=1e7?0:1)+'M':n>=1e3?'$'+Math.round(n/1e3)+'K':'$'+Math.round(n);
+const num=s=>{const v=parseFloat(String(s).replace(/[^0-9.\-]/g,''));return isFinite(v)?v:0};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const DEF=[['Rent / mortgage',2200],['Groceries',650],['Car payment',450],['Gas / transit',220],['Insurance (car, home, life)',260],['Utilities',180],['Phone & internet',140],['Other',400]];
+let exps=DEF.map(([n,a])=>({n,a}));
+try{const s=JSON.parse(localStorage.getItem('margininvest.v1')||'null');if(s){exps=s.exps;$('sal').value=s.sal;$('ret').value=s.ret}}catch(e){}
+const save=()=>{try{localStorage.setItem('margininvest.v1',JSON.stringify({exps,sal:$('sal').value,ret:$('ret').value}))}catch(e){}};
+
+function bracket(inc,br){let t=0,prev=0;for(const[cap,r]of br){if(inc>prev)t+=(Math.min(inc,cap)-prev)*r;prev=cap}return t}
+function tax(sal){
+  const cppBase=Math.max(0,Math.min(sal,74600)-3500)*0.0595;
+  const cpp2=Math.max(0,Math.min(sal,85000)-74600)*0.04;
+  const ei=Math.min(sal,68900)*0.0163;
+  const cppCredit=cppBase*4.95/5.95, cppDeduct=cppBase/5.95+cpp2;
+  const ti=Math.max(0,sal-cppDeduct);
+  let bpa=16452; if(ti>181440)bpa=16452-1623*Math.min(1,(ti-181440)/(258482-181440));
+  const fedGross=bracket(ti,[[58523,.14],[117045,.205],[181440,.26],[258482,.29],[Infinity,.33]]);
+  const cea=Math.min(1501,sal);
+  const fed=Math.max(0,fedGross-.14*(bpa+cppCredit+ei+cea));
+  const onBasic=Math.max(0,bracket(ti,[[53891,.0505],[107785,.0915],[150000,.1116],[220000,.1216],[Infinity,.1316]])-.0505*(12989+cppCredit+ei));
+  const sur=.2*Math.max(0,onBasic-5818)+.36*Math.max(0,onBasic-7446);
+  const ohp=ti<=20000?0:ti<=36000?Math.min(300,.06*(ti-20000)):ti<=48000?Math.min(450,300+.06*(ti-36000)):ti<=72000?Math.min(600,450+.25*(ti-48000)):ti<=200000?Math.min(750,600+.25*(ti-72000)):Math.min(900,750+.25*(ti-200000));
+  const on=onBasic+sur;
+  const net=sal-fed-on-ohp-cppBase-cpp2-ei;
+  return{fed,on,ohp,cpp:cppBase+cpp2,ei,net};
+}
+function fv(m,r,months){const i=Math.pow(1+r,1/12)-1;return i===0?m*months:m*(Math.pow(1+i,months)-1)/i}
+
+function renderExp(){
+  $('exp').innerHTML=exps.map((e,k)=>`<div class="row"><input class="name" data-k="${k}" data-f="n" aria-label="Expense name" value="${esc(e.n)}"><div class="money"><span>$</span><input data-k="${k}" data-f="a" inputmode="decimal" aria-label="${esc(e.n)} per month" value="${e.a?Math.round(e.a).toLocaleString('en-CA'):''}"></div><button class="x" type="button" data-del="${k}" aria-label="Remove ${esc(e.n)}">×</button></div>`).join('');
+}
+$('exp').addEventListener('input',e=>{const t=e.target,k=+t.dataset.k;if(isNaN(k))return;exps[k][t.dataset.f]=t.dataset.f==='a'?num(t.value):t.value;calc()});
+$('exp').addEventListener('click',e=>{const d=e.target.dataset.del;if(d===undefined)return;exps.splice(+d,1);renderExp();calc()});
+$('addExp').addEventListener('click',()=>{exps.push({n:'New expense',a:0});renderExp();calc();const ins=$('exp').querySelectorAll('input.name');ins[ins.length-1].select()});
+$('sal').addEventListener('input',calc);$('ret').addEventListener('input',calc);
+$('sal').addEventListener('blur',()=>{$('sal').value=Math.round(num($('sal').value)).toLocaleString('en-CA')});
+$('presets').addEventListener('click',e=>{const r=e.target.closest('button')?.dataset.r;if(!r)return;$('ret').value=r;calc()});
+
+let series=[];
+function calc(){
+  const sal=num($('sal').value), r=num($('ret').value)/100;
+  const t=tax(sal), netM=t.net/12;
+  const expM=exps.reduce((s,e)=>s+(+e.a||0),0);
+  const m=netM-expM;
+  $('expTot').textContent=fmt(expM);
+  $('margin').textContent=fmt(m);
+  $('margin').classList.toggle('neg',m<0);
+  $('mLabel').textContent=m<0?'Short each month':'Left over each month';
+  $('mNote').innerHTML=m<0?`Expenses are higher than take-home pay of <span class="num">${fmt(netM)}</span>/month, so there is nothing to invest.`:`Take-home pay <span class="num">${fmt(netM)}</span> minus expenses <span class="num">${fmt(expM)}</span>.`;
+  for(const b of $('presets').children)b.setAttribute('aria-pressed',String(Math.abs(num(b.dataset.r)-r*100)<1e-9));
+  const inv=Math.max(0,m);
+  $('fut').innerHTML=[5,10,20].map(y=>`<div><div class="y">In ${y} years</div><div class="a num">${fmt(fv(inv,r,y*12))}</div><div class="c">you put in <span class="num">${fmt(inv*y*12)}</span></div></div>`).join('');
+  series=Array.from({length:21},(_,y)=>({y,v:fv(inv,r,y*12),c:inv*y*12}));
+  const rows=[['Gross salary',sal,0],['Federal income tax',-t.fed,0],['Ontario income tax (incl. surtax)',-t.on,0],['Ontario Health Premium',-t.ohp,0],['CPP and CPP2',-t.cpp,0],['Employment Insurance',-t.ei,0],['Take-home pay',t.net,1],['Your expenses',-expM*12,0],['Left to invest',m*12,1]];
+  $('stub').innerHTML=rows.map(([n,v,s])=>`<tr${s?' class="sum"':''}><td>${n}</td><td class="r num">${fmt(v)}</td><td class="r num">${fmt(v/12)}</td></tr>`).join('');
+  draw();save();
+}
+
+const svg=$('chart');
+function draw(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const narrow=W<520,pl=narrow?44:60,pr=12,pt=14,pb=28;
+  const max=Math.max(1,...series.map(d=>d.v));
+  const x=y=>pl+(W-pl-pr)*y/20,yy=v=>pt+(H-pt-pb)*(1-v/max);
+  const ln=k=>series.map((d,i)=>`${i?'L':'M'}${x(d.y).toFixed(1)},${yy(d[k]).toFixed(1)}`).join('');
+  const area=k=>ln(k)+`L${x(20)},${yy(0)}L${x(0)},${yy(0)}Z`;
+  const ticks=[0,.25,.5,.75,1].map(f=>f*max);
+  let g=ticks.map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${yy(v)}" y2="${yy(v)}" stroke="var(--rule)"/><text x="${pl-8}" y="${yy(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${short(v)}</text>`).join('');
+  g+=[0,5,10,15,20].map(y=>`<text x="${x(y)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mute)">${y?y+(narrow?'y':' yrs'):'Now'}</text>`).join('');
+  g+=`<path d="${area('v')}" fill="var(--teal)" opacity=".14"/><path d="${area('c')}" fill="var(--rule)"/><path d="${ln('v')}" fill="none" stroke="var(--teal)" stroke-width="2.5"/>`;
+  g+=[5,10,20].map(y=>{const d=series[y];return d.v>0?`<circle cx="${x(y)}" cy="${yy(d.v)}" r="4.5" fill="var(--bg)" stroke="var(--teal)" stroke-width="2.5"/>`:''}).join('');
+  svg.innerHTML=g;
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+renderExp();calc();
+}
+</script>
+</body>
+</html>
