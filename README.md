@@ -27,3 +27,5 @@ A single static page (`index.html`): plain HTML, CSS and JavaScript, no build st
 ## Updating for a new tax year
 
 All tax figures live in the `tax()` function in `index.html`: federal and Ontario brackets, basic personal amounts, Ontario surtax thresholds, CPP/CPP2 limits and EI maximums.
+
+Live at **https://margininvest.ca**
