@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ca.margininvest.app",
+      "sha256_cert_fingerprints": [
+        "5B:20:01:A7:BD:69:BC:F0:6E:B7:A7:E6:41:27:6D:9E:E4:EB:E0:6E:62:51:34:20:83:0C:59:0F:C7:56:D2:4C"
+      ]
+    }
+  }
+]
