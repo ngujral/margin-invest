@@ -1,11 +1,11 @@
 # Margin Invest
 
-Enter your yearly salary and monthly expenses. Margin Invest estimates your Ontario take-home pay, shows what's left over each month, and projects what that leftover could grow to in 5, 10 and 20 years if invested at the S&P 500's 10-year return in Canadian dollars.
+Enter your yearly salary and monthly expenses. Margin Invest estimates your take-home pay in Ontario, Alberta or British Columbia, shows what's left over each month, and projects what that leftover could grow to in 5, 10 and 20 years if invested at the S&P 500's 10-year return in Canadian dollars.
 
 ## What it calculates
 
-- 2026 federal and Ontario income tax (including the Ontario surtax)
-- Ontario Health Premium
+- 2026 federal income tax
+- 2026 provincial income tax: Ontario (with surtax and the Ontario Health Premium), Alberta, or British Columbia (with the B.C. tax reduction credit)
 - CPP and CPP2, and EI
 - Monthly leftover = take-home pay − expenses
 - Future value of investing the leftover at the end of each month, compounded monthly
@@ -24,6 +24,6 @@ Deployed as a Cloudflare Worker connected to this repo. `wrangler.jsonc` tells i
 
 ## Updating for a new tax year
 
-All tax figures live in the `tax()` function in `public/index.html`: federal and Ontario brackets, basic personal amounts, Ontario surtax thresholds, CPP/CPP2 limits and EI maximums.
+Federal figures, CPP/CPP2 and EI live in the `tax()` function in `public/index.html`. Provincial brackets and basic personal amounts live in the `PROV` table just above it (Ontario surtax/Health Premium and the B.C. tax reduction credit are in `tax()`). Note: B.C. froze its brackets and credits at 2026 levels for 2027–2030.
 
 Live at **https://margininvest.ca**

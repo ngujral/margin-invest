@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Margin Invest: what your monthly leftover could grow into</title>
-<meta name="description" content="Ontario take-home pay calculator: enter your salary and monthly expenses, see what is left over, and how much it could grow to in 5, 10 and 20 years at the S&amp;P 500's 10-year return in CAD.">
+<meta name="description" content="Take-home pay calculator for Ontario, Alberta and B.C.: enter your salary and monthly expenses, see what is left over, and how much it could grow to in 5, 10 and 20 years at the S&amp;P 500's 10-year return in CAD.">
 <meta name="theme-color" content="#0b5d63">
 <link rel="canonical" href="https://margininvest.ca/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Margin Invest">
 <meta property="og:url" content="https://margininvest.ca/">
 <meta property="og:title" content="Margin Invest: what your monthly leftover could grow into">
-<meta property="og:description" content="Enter your salary and monthly expenses. See your Ontario take-home pay, what's left over, and what it could grow to in 5, 10 and 20 years.">
+<meta property="og:description" content="Enter your salary and monthly expenses. See your take-home pay in Ontario, Alberta or B.C., what's left over, and what it could grow to in 5, 10 and 20 years.">
 <meta property="og:image" content="https://margininvest.ca/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -52,7 +52,7 @@ h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:
 <header class="top">
   <div class="brand">Margin Invest</div>
   <h1>What your monthly leftover could grow into</h1>
-  <p>Ontario, 2026 tax year. Enter your salary and monthly costs. Whatever is left each month is invested at the S&amp;P 500's 10-year return in Canadian dollars.</p>
+  <p><span id="provHead">Ontario</span>, 2026 tax year. Enter your salary and monthly costs. Whatever is left each month is invested at the S&amp;P 500's 10-year return in Canadian dollars.</p>
 </header>
 <div class="grid">
 
@@ -76,13 +76,20 @@ button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .tot{display:flex;justify-content:space-between;padding:12px 0 0;font-weight:600}
 .presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .presets button{padding:0 12px;font-size:14px}
+.prov{margin:0}
 .presets button[aria-pressed=true]{background:var(--teal);color:var(--bg);border-color:var(--teal)}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
 </style>
 <section class="inp" aria-label="Inputs">
   <div class="blk">
     <h2>Income</h2>
-    <label class="f" for="sal">Yearly salary (before tax)</label>
+    <label class="f" id="provLbl">Province</label>
+    <div class="presets prov" id="prov" role="group" aria-labelledby="provLbl">
+      <button type="button" data-p="ON">Ontario</button>
+      <button type="button" data-p="AB">Alberta</button>
+      <button type="button" data-p="BC">British Columbia</button>
+    </div>
+    <label class="f" for="sal" style="margin-top:16px">Yearly salary (before tax)</label>
     <div class="money big"><span>$</span><input id="sal" inputmode="decimal" value="85,000"></div>
   </div>
   <div class="blk">
@@ -147,9 +154,9 @@ tr.sum td{font-weight:600;border-bottom:2px solid var(--ink)}
 </style>
 <section class="band pay" style="border-top:1px solid var(--rule)"><div class="wrap">
   <h2>Where the salary goes</h2>
-  <p class="sub">Estimated 2026 payroll deductions for an Ontario employee.</p>
+  <p class="sub" id="paySub">Estimated 2026 payroll deductions for an Ontario employee.</p>
   <table><thead><tr><th>Item</th><th class="r">Per year</th><th class="r">Per month</th></tr></thead><tbody id="stub"></tbody></table>
-  <p class="fine">Estimate only, not tax advice. Uses 2026 federal brackets (14% to 33%), Ontario brackets (5.05% to 13.16%) with surtax, the Ontario Health Premium, CPP and CPP2, and EI, with only the basic personal, CPP, EI and Canada employment credits. Ontario's low-income tax reduction, other credits and benefits aren't included. Growth assumes the leftover is invested at the end of each month at a steady return, before any tax on investment gains and fees.</p>
+  <p class="fine">Estimate only, not tax advice. <span id="fineProv"></span> Growth assumes the leftover is invested at the end of each month at a steady return, before any tax on investment gains and fees.</p>
 </div></section>
 
 <script>
@@ -160,10 +167,19 @@ const short=n=>n>=1e6?'$'+(n/1e6).toFixed(n>=1e7?0:1)+'M':n>=1e3?'$'+Math.round(
 const num=s=>{const v=parseFloat(String(s).replace(/[^0-9.\-]/g,''));return isFinite(v)?v:0};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+// 2026 provincial income tax. Brackets: [upper limit, rate]. Credits use the lowest rate.
+const PROV={
+  ON:{name:'Ontario',adj:'Ontario',br:[[53891,.0505],[107785,.0915],[150000,.1116],[220000,.1216],[Infinity,.1316]],bpa:12989,
+      fine:'Uses 2026 federal brackets (14% to 33%), Ontario brackets (5.05% to 13.16%) with surtax, the Ontario Health Premium, CPP and CPP2, and EI, with only the basic personal, CPP, EI and Canada employment credits. Ontario\'s low-income tax reduction, other credits and benefits aren\'t included.'},
+  AB:{name:'Alberta',adj:'Alberta',br:[[61200,.08],[154259,.10],[185111,.12],[246813,.13],[370220,.14],[Infinity,.15]],bpa:22769,
+      fine:'Uses 2026 federal brackets (14% to 33%), Alberta brackets (8% to 15%), CPP and CPP2, and EI, with only the basic personal, CPP, EI and Canada employment credits. Alberta has no health premium or surtax. Other credits and benefits aren\'t included.'},
+  BC:{name:'British Columbia',adj:'B.C.',br:[[50363,.056],[100728,.077],[115648,.105],[140430,.1229],[190405,.147],[265545,.168],[Infinity,.205]],bpa:13216,
+      fine:'Uses 2026 federal brackets (14% to 33%), B.C. brackets (5.6% to 20.5%) and the B.C. tax reduction credit, CPP and CPP2, and EI, with only the basic personal, CPP, EI and Canada employment credits. B.C. has no health premium. Other credits and benefits aren\'t included.'}
+};
 const DEF=[['Rent / mortgage',2200],['Groceries',650],['Car payment',450],['Gas / transit',220],['Insurance (car, home, life)',260],['Utilities',180],['Phone & internet',140],['Other',400]];
-let exps=DEF.map(([n,a])=>({n,a}));
-try{const s=JSON.parse(localStorage.getItem('margininvest.v1')||'null');if(s){exps=s.exps;$('sal').value=s.sal;$('ret').value=s.ret}}catch(e){}
-const save=()=>{try{localStorage.setItem('margininvest.v1',JSON.stringify({exps,sal:$('sal').value,ret:$('ret').value}))}catch(e){}};
+let exps=DEF.map(([n,a])=>({n,a})), prov='ON';
+try{const s=JSON.parse(localStorage.getItem('margininvest.v1')||'null');if(s){exps=s.exps;$('sal').value=s.sal;$('ret').value=s.ret;if(s.prov&&PROV[s.prov])prov=s.prov}}catch(e){}
+const save=()=>{try{localStorage.setItem('margininvest.v1',JSON.stringify({exps,sal:$('sal').value,ret:$('ret').value,prov}))}catch(e){}};
 
 function bracket(inc,br){let t=0,prev=0;for(const[cap,r]of br){if(inc>prev)t+=(Math.min(inc,cap)-prev)*r;prev=cap}return t}
 function tax(sal){
@@ -176,10 +192,15 @@ function tax(sal){
   const fedGross=bracket(ti,[[58523,.14],[117045,.205],[181440,.26],[258482,.29],[Infinity,.33]]);
   const cea=Math.min(1501,sal);
   const fed=Math.max(0,fedGross-.14*(bpa+cppCredit+ei+cea));
-  const onBasic=Math.max(0,bracket(ti,[[53891,.0505],[107785,.0915],[150000,.1116],[220000,.1216],[Infinity,.1316]])-.0505*(12989+cppCredit+ei));
-  const sur=.2*Math.max(0,onBasic-5818)+.36*Math.max(0,onBasic-7446);
-  const ohp=ti<=20000?0:ti<=36000?Math.min(300,.06*(ti-20000)):ti<=48000?Math.min(450,300+.06*(ti-36000)):ti<=72000?Math.min(600,450+.25*(ti-48000)):ti<=200000?Math.min(750,600+.25*(ti-72000)):Math.min(900,750+.25*(ti-200000));
-  const on=onBasic+sur;
+  const P=PROV[prov], low=P.br[0][1];
+  let pBasic=Math.max(0,bracket(ti,P.br)-low*(P.bpa+cppCredit+ei));
+  let sur=0, ohp=0;
+  if(prov==='ON'){
+    sur=.2*Math.max(0,pBasic-5818)+.36*Math.max(0,pBasic-7446);
+    ohp=ti<=20000?0:ti<=36000?Math.min(300,.06*(ti-20000)):ti<=48000?Math.min(450,300+.06*(ti-36000)):ti<=72000?Math.min(600,450+.25*(ti-48000)):ti<=200000?Math.min(750,600+.25*(ti-72000)):Math.min(900,750+.25*(ti-200000));
+  }
+  if(prov==='BC') pBasic=Math.max(0,pBasic-Math.max(0,690-.0356*Math.max(0,ti-25570)));
+  const on=pBasic+sur;
   const net=sal-fed-on-ohp-cppBase-cpp2-ei;
   return{fed,on,ohp,cpp:cppBase+cpp2,ei,net};
 }
@@ -193,6 +214,7 @@ $('exp').addEventListener('click',e=>{const d=e.target.dataset.del;if(d===undefi
 $('addExp').addEventListener('click',()=>{exps.push({n:'New expense',a:0});renderExp();calc();const ins=$('exp').querySelectorAll('input.name');ins[ins.length-1].select()});
 $('sal').addEventListener('input',calc);$('ret').addEventListener('input',calc);
 $('sal').addEventListener('blur',()=>{$('sal').value=Math.round(num($('sal').value)).toLocaleString('en-CA')});
+$('prov').addEventListener('click',e=>{const p=e.target.closest('button')?.dataset.p;if(!p)return;prov=p;calc()});
 $('presets').addEventListener('click',e=>{const r=e.target.closest('button')?.dataset.r;if(!r)return;$('ret').value=r;calc()});
 
 let series=[];
@@ -210,7 +232,14 @@ function calc(){
   const inv=Math.max(0,m);
   $('fut').innerHTML=[5,10,20].map(y=>`<div><div class="y">In ${y} years</div><div class="a num">${fmt(fv(inv,r,y*12))}</div><div class="c">you put in <span class="num">${fmt(inv*y*12)}</span></div></div>`).join('');
   series=Array.from({length:21},(_,y)=>({y,v:fv(inv,r,y*12),c:inv*y*12}));
-  const rows=[['Gross salary',sal,0],['Federal income tax',-t.fed,0],['Ontario income tax (incl. surtax)',-t.on,0],['Ontario Health Premium',-t.ohp,0],['CPP and CPP2',-t.cpp,0],['Employment Insurance',-t.ei,0],['Take-home pay',t.net,1],['Your expenses',-expM*12,0],['Left to invest',m*12,1]];
+  const P=PROV[prov];
+  const rows=[['Gross salary',sal,0],['Federal income tax',-t.fed,0],[P.adj+' income tax'+(prov==='ON'?' (incl. surtax)':''),-t.on,0]];
+  if(prov==='ON')rows.push(['Ontario Health Premium',-t.ohp,0]);
+  rows.push(['CPP and CPP2',-t.cpp,0],['Employment Insurance',-t.ei,0],['Take-home pay',t.net,1],['Your expenses',-expM*12,0],['Left to invest',m*12,1]);
+  $('provHead').textContent=P.name;
+  $('paySub').textContent='Estimated 2026 payroll deductions for '+(prov==='ON'?'an ':'a ')+P.adj+' employee.';
+  $('fineProv').textContent=P.fine;
+  for(const b of $('prov').children)b.setAttribute('aria-pressed',String(b.dataset.p===prov));
   $('stub').innerHTML=rows.map(([n,v,s])=>`<tr${s?' class="sum"':''}><td>${n}</td><td class="r num">${fmt(v)}</td><td class="r num">${fmt(v/12)}</td></tr>`).join('');
   draw();save();
 }
