@@ -1,6 +1,6 @@
 // Offline support: cache the app shell, serve it when there's no network.
 // Bump VERSION whenever you change index.html so installed copies pick up the update.
-const VERSION = 'mi-2026-12-29b';
+const VERSION = 'mi-2026-12-29c';
 const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/favicon.svg'];
 
 self.addEventListener('install', e => {

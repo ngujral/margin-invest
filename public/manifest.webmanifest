@@ -30,5 +30,13 @@
   "orientation": "portrait",
   "categories": [
     "finance"
-  ]
+  ],
+  "related_applications": [
+    {
+      "platform": "play",
+      "url": "https://play.google.com/store/apps/details?id=ca.margininvest.app",
+      "id": "ca.margininvest.app"
+    }
+  ],
+  "prefer_related_applications": false
 }

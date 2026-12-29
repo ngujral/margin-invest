@@ -53,6 +53,7 @@ h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:
   <div class="brand">Margin Invest</div>
   <h1>What your monthly leftover could grow into</h1>
   <p><span id="provHead">Ontario</span>, 2026 tax year. Enter your salary and monthly costs. Whatever is left each month is invested at the S&amp;P 500's 10-year return in Canadian dollars.</p>
+  <p id="playBar" hidden style="margin:14px 0 0;padding:12px 14px;border-radius:10px;background:var(--tealsoft);color:var(--ink);font-size:15px">Get the Margin Invest app for Android on <a href="https://play.google.com/store/apps/details?id=ca.margininvest.app" style="color:var(--teal);font-weight:600">Google Play</a></p>
 </header>
 <div class="grid">
 
@@ -159,7 +160,7 @@ tr.sum td{font-weight:600;border-bottom:2px solid var(--ink)}
   <h2>Where the salary goes</h2>
   <p class="sub" id="paySub">Estimated 2026 payroll deductions for an Ontario employee.</p>
   <table><thead><tr><th>Item</th><th class="r">Per year</th><th class="r">Per month</th></tr></thead><tbody id="stub"></tbody></table>
-  <p class="fine">Estimate only, not tax advice. <span id="fineProv"></span> Growth assumes the leftover is invested at the end of each month at a steady return, before any tax on investment gains and fees. · <a href="/privacy" style="color:inherit">Privacy policy</a></p>
+  <p class="fine">Estimate only, not tax advice. <span id="fineProv"></span> Growth assumes the leftover is invested at the end of each month at a steady return, before any tax on investment gains and fees. · <a href="https://play.google.com/store/apps/details?id=ca.margininvest.app" style="color:inherit">Android app on Google Play</a> · <a href="/privacy" style="color:inherit">Privacy policy</a></p>
 </div></section>
 
 <script>
@@ -264,6 +265,7 @@ function draw(){
 }
 const ro=new ResizeObserver(draw);ro.observe(svg);
 renderExp();calc();
+try{const inApp=matchMedia('(display-mode: standalone)').matches||document.referrer.startsWith('android-app://');if(/android/i.test(navigator.userAgent)&&!inApp)$('playBar').hidden=false}catch(e){}
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
 }
 </script>
