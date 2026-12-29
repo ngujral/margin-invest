@@ -156,7 +156,7 @@ tr.sum td{font-weight:600;border-bottom:2px solid var(--ink)}
   <h2>Where the salary goes</h2>
   <p class="sub" id="paySub">Estimated 2026 payroll deductions for an Ontario employee.</p>
   <table><thead><tr><th>Item</th><th class="r">Per year</th><th class="r">Per month</th></tr></thead><tbody id="stub"></tbody></table>
-  <p class="fine">Estimate only, not tax advice. <span id="fineProv"></span> Growth assumes the leftover is invested at the end of each month at a steady return, before any tax on investment gains and fees.</p>
+  <p class="fine">Estimate only, not tax advice. <span id="fineProv"></span> Growth assumes the leftover is invested at the end of each month at a steady return, before any tax on investment gains and fees. · <a href="/privacy" style="color:inherit">Privacy policy</a></p>
 </div></section>
 
 <script>
@@ -261,6 +261,7 @@ function draw(){
 }
 const ro=new ResizeObserver(draw);ro.observe(svg);
 renderExp();calc();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
 }
 </script>
 </body>
